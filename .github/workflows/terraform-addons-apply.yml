@@ -1,0 +1,42 @@
+name: Terraform Addons Apply
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      ARM_USE_OIDC: true
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform init - install
+        working-directory: terraform/addons/environments/dev
+        run: terraform init -backend-config=backend.hcl
+      - name: Install Argo CD
+        env:
+          TF_VAR_argocd_repo_pat: ${{ secrets.ARGOCD_REPO_PAT }}
+        working-directory: terraform/addons/environments/dev
+        run: terraform apply -auto-approve
+      - name: Terraform init - bootstrap
+        working-directory: terraform/addons-bootstrap/environments/dev
+        run: terraform init -backend-config=backend.hcl
+      - name: Apply Argo CD bootstrap resources
+        env:
+          TF_VAR_argocd_repo_pat: ${{ secrets.ARGOCD_REPO_PAT }}
+        working-directory: terraform/addons-bootstrap/environments/dev
+        run: terraform apply -auto-approve
