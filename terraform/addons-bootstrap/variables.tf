@@ -12,7 +12,7 @@ variable "environment" {
 variable "gitops_repo_url" {
   type        = string
   description = "GitOps repository URL that Argo CD should watch."
-  default     = "https://tnzrhub.ghe.com/TNZR-McGaw/test-microservice-gitops.git"
+  default     = "https://YOUR_GITOPS_REPO_URL.git"
 }
 
 variable "argocd_repo_username" {
@@ -23,7 +23,7 @@ variable "argocd_repo_username" {
 
 variable "argocd_repo_pat" {
   type        = string
-  description = "Personal access token for Argo CD to access the private GitOps repo."
+  description = "Personal access token for Argo CD to access the GitOps repo."
   default     = ""
   sensitive   = true
 }
